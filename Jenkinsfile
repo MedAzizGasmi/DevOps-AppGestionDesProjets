@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -26,16 +27,28 @@ pipeline {
 
         stage('Unit Tests') {
             steps {
-                dir('backend') {
-                    sh './mvnw test'
+                withCredentials([usernamePassword(
+                    credentialsId: 'mysql-db',
+                    usernameVariable: 'DB_USERNAME',
+                    passwordVariable: 'DB_PASSWORD'
+                )]) {
+                    dir('backend') {
+                        sh './mvnw test'
+                    }
                 }
             }
         }
 
         stage('Package') {
             steps {
-                dir('backend') {
-                    sh './mvnw package'
+                withCredentials([usernamePassword(
+                    credentialsId: 'mysql-db',
+                    usernameVariable: 'DB_USERNAME',
+                    passwordVariable: 'DB_PASSWORD'
+                )]) {
+                    dir('backend') {
+                        sh './mvnw package'
+                    }
                 }
             }
         }
@@ -48,3 +61,4 @@ pipeline {
         }
     }
 }
+
